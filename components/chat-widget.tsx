@@ -12,7 +12,9 @@ export function ChatWidget({ businessName }: { businessName: string }) {
   const endRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, status]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, status]);
 
   const send = (text: string) => {
     if (!text.trim() || busy) return;
