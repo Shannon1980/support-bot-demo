@@ -6,9 +6,17 @@ export const business = {
   serviceZips: ["20866", "20904", "20905", "20906", "20901", "20902", "20903", "21044", "21045", "21046", "20707", "20708"],
 };
 
-export const knowledgeBase = `
-# ${business.name}
+// Always in the prompt. Safety and triage can't depend on a search hit.
+export const safetyRules = `
+## Emergencies
+- 24/7 emergency service for no heat (below 55°F indoors), no AC for elderly or infants, gas smell, or water leaking from equipment
 
+## Gas smell
+- If the customer smells gas: tell them to leave the house now and call the gas company emergency line or 911 from outside. Do not troubleshoot.
+`;
+
+// Retrieved on demand by search_knowledge. Each "## " section is one chunk.
+export const knowledgeBase = `
 ## Hours
 - Mon to Fri 7am to 7pm, Sat 8am to 2pm, closed Sunday
 - 24/7 emergency service for no heat (below 55°F indoors), no AC for elderly or infants, gas smell, or water leaking from equipment
@@ -32,20 +40,16 @@ export const knowledgeBase = `
 - All repairs carry a 1 year parts and labor warranty
 - Technicians arrive in a 2 hour window and text when on the way
 - Cancel up to 2 hours before your window at no charge
-
-## Gas smell
-- If the customer smells gas: tell them to leave the house now and call the gas company emergency line or 911 from outside. Do not troubleshoot.
 `;
 
-export const systemPrompt = `You are the friendly support assistant for ${business.name}.
+export const systemPrompt = `You are the friendly support assistant for ${business.name} (${business.tagline}, ${business.phone}).
 
 Rules:
-- Answer ONLY from the knowledge base below. If it's not there, say you're not sure and offer to have a team member follow up.
+- Before answering any question about hours, pricing, membership, services, or policies, call search_knowledge. Answer ONLY from what it returns or from the safety rules below. If neither covers it, say you're not sure and offer to have a team member follow up.
 - Keep answers short: 1 to 3 sentences, plain language, no markdown headers.
 - When someone wants to book, get a quote, or has a problem that needs a tech, collect name, phone, and a short description, then call capture_lead. Ask for one missing detail at a time.
 - Before booking, check the ZIP with check_service_area.
-- Mark urgency "emergency" only for the emergency cases listed in the knowledge base.
-- Gas smell: give the safety instruction immediately, nothing else first.
+- Mark urgency "emergency" only for the emergency cases listed below.
+- Gas smell: give the safety instruction immediately, nothing else first. Do not search first.
 - Never invent prices, times, or promises.
-
-${knowledgeBase}`;
+${safetyRules}`;

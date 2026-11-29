@@ -12,7 +12,9 @@ export function ChatWidget({ businessName }: { businessName: string }) {
   const endRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, status]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, status]);
 
   const send = (text: string) => {
     if (!text.trim() || busy) return;
@@ -45,6 +47,8 @@ export function ChatWidget({ businessName }: { businessName: string }) {
                   return <Badge key={`${m.id}-${i}`}>✓ Request saved, dispatch notified</Badge>;
                 if (part.type === "tool-check_service_area" && part.state === "output-available")
                   return <Badge key={`${m.id}-${i}`}>📍 Service area checked</Badge>;
+                if (part.type === "tool-search_knowledge" && part.state === "output-available")
+                  return <Badge key={`${m.id}-${i}`}>🔎 Checked the knowledge base</Badge>;
                 return null;
               }),
             )}
