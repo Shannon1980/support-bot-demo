@@ -3,10 +3,19 @@ import { convertToModelMessages, isStepCount, streamText, tool, type UIMessage }
 import { z } from "zod";
 import { business, systemPrompt } from "@/lib/knowledge";
 import { saveLead } from "@/lib/leads";
+import { searchKnowledge } from "@/lib/rag";
 
 export const maxDuration = 30;
 
 const tools = {
+  search_knowledge: tool({
+    description: "Search the business knowledge base for hours, pricing, membership, services, and policies.",
+    inputSchema: z.object({ query: z.string().describe("What the customer is asking about") }),
+    execute: async ({ query }) => {
+      const results = await searchKnowledge(query);
+      return results.length ? { results } : { results, note: "Nothing in the knowledge base matches." };
+    },
+  }),
   check_service_area: tool({
     description: "Check whether a ZIP code is in the service area.",
     inputSchema: z.object({ zip: z.string().describe("5 digit US ZIP") }),
@@ -37,7 +46,7 @@ export async function POST(req: Request) {
     system: systemPrompt,
     messages: await convertToModelMessages(messages),
     tools,
-    stopWhen: isStepCount(5),
+    stopWhen: isStepCount(6),
   });
 
   return result.toUIMessageStreamResponse();
