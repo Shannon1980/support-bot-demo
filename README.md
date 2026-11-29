@@ -12,9 +12,9 @@ Stack: Next.js 16 App Router, AI SDK 7, Claude, Tailwind 4, Supabase (optional).
 ## Run it
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env.local   # add ANTHROPIC_API_KEY
-npm run dev
+pnpm dev
 ```
 
 Retrieval is keyword search out of the box. Set `OPENAI_API_KEY` to switch to embedding search (`text-embedding-3-small`, vectors cached in memory). See `lib/rag.ts`.
